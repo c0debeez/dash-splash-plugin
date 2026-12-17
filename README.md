@@ -5,7 +5,7 @@
 
 A configurable full-screen startup loading overlay for Dash, packaged as a
 [Dash Hooks plugin](https://dash.plotly.com/dash-plugins-using-hooks).
-Install it to enable the default `loading-ui:fade-arc` loader automatically, or choose from 530 generated loader
+Install it to enable the default `antd:loading` loader automatically, or choose from 530 generated loader
 identifiers and presets with shared color, size and playback controls. Native Dash and Dash Ant
 Design applications use the same configuration.
 
@@ -27,7 +27,7 @@ REACT_VERSION=19.2.4 python app.py
 The included `usage.py` gallery defaults to React 19.2.4. Existing React 18
 hosts remain isolated from the plugin's runtime.
 
-Until the first PyPI release, install from a checkout of this repository:
+Install from a checkout of this repository:
 
 ```bash
 pip install -e .
@@ -36,7 +36,7 @@ pip install -e .
 Once published, install the pinned release with:
 
 ```bash
-pip install "dash-splash-plugin==0.1.0"
+pip install "dash-splash-plugin==0.1.1"
 ```
 
 Dash discovers the plugin through its `dash_hooks` entry point. No explicit
@@ -76,7 +76,7 @@ if __name__ == "__main__":
     app.run(debug=True)
 ```
 
-The default loader is `loading-ui:fade-arc`; select it explicitly with `setup(loader="loading-ui:fade-arc")`. Use `setup(loader="antd:spin")` to select the four-dot spinner,
+The default loader is `antd:loading`, a rotating 24px LoadingOutlined icon. Use `setup(loader="loading-ui:fade-arc")` to select the Fade Arc loader,
 `setup(loader="loading-ui:text-shimmer", text="Preparing dashboard", font_size=20)` for a
 text animation, or `setup(enabled=False)` to disable the plugin.
 
@@ -100,7 +100,8 @@ Open [http://127.0.0.1:5001](http://127.0.0.1:5001). Select **Library**, then se
 or preset from dash-loading-components. Use **Preview color** to compare five
 foreground colors. The Python example below updates with syntax highlighting.
 
-Previews use a white background matching the page and an explicit `size=64`.
+Previews use a white background. The `antd:loading` and `antd:spin` previews use their native sizes of 24px and 20px respectively.
+Other previews request `size=64`.
 They use the isolated animation runtime and the configured `rate` and `playing`
 settings. The selectors update only the preview, not the process-wide configuration.
 
@@ -112,7 +113,7 @@ Use one configuration per Python process; apps in the same process share it.
 Select an animation with a single qualified `library:name` identifier:
 
 ```python
-setup()  # Initially uses loading-ui:fade-arc.
+setup()  # Initially uses antd:loading.
 setup(loader="loading-ui:fade-arc")
 setup(loader="flicker:mail")
 setup(loader="spinners:bar")  # No trailing -loader.
@@ -143,13 +144,13 @@ the complete identifier; there is no separate `library` configuration field.
 | `z_index` | `9999` | Overlay stacking order. |
 | `background` | `#f5f5f5` | Overlay background in light mode. |
 | `dark_background` | `#000` | Overlay background when the splash resolves to dark mode. |
-| `color` | `"#1890ff"` | Default loader foreground in both themes; set a CSS color to override it. |
+| `color` | `"#1677ff"` | Default Ant Design primary blue for the loader in both themes; set a CSS color to override it. |
 | `dark_color` | `None` | Dark-mode override; falls back to `color`, then inherited foreground. |
 | `text_color` | `None` | Optional text color; falls back to `color`, then inherited foreground. |
 | `dark_text_color` | `None` | Falls back to `text_color`, `dark_color`, `color`, then inherited foreground. |
-| `loader` | `"loading-ui:fade-arc"` | Qualified animation identifier, for example `"flicker:helix"`. |
+| `loader` | `"antd:loading"` | Qualified animation identifier, for example `"flicker:helix"`. |
 | `text` | `"Loading"` | Text rendered by `loading-ui:text*` Loading UI loaders. |
-| `size` | `None` | Loaders retain their native geometry (`antd:spin`: 20px, matching Ant Design Spin medium) unless `size` is specified. Set a CSS pixel size to override; `0` hides the loader. Text loaders use `font_size`. |
+| `size` | `None` | Loaders retain their native geometry (24px for `antd:loading`, 20px for `antd:spin`) unless `size` is specified. Set a CSS pixel size to override; `0` hides the loader. Text loaders use `font_size`. |
 | `stroke` | `None` | Preserve original borders and SVG strokes. A number overrides supported borders and strokes in CSS pixels; dot, text and filled-shape loaders may have no adjustable stroke. |
 | `rate` | `1.0` | Positive relative animation tempo. `2.0` is twice as fast; `0.5` is half speed. |
 | `playing` | `True` | `False` pauses CSS and SVG animations without hiding the loader. |
@@ -194,13 +195,13 @@ for example, use `setup(loader="spinners:bar")` or `setup(loader="flicker:mail")
 `list_libraries()` lists available namespaces. `list_loaders()` returns qualified
 identifiers; `list_loaders("flicker")` filters them without stripping the namespace.
 Every returned identifier can be passed directly to `setup(loader=...)`.
-Select the four-dot spinner with `setup(loader="antd:spin")`.
+Use `setup(loader="antd:spin")` for the four-dot spinner.
 The `antd` library provides these native React presets:
 
 | Loader | Component |
 | --- | --- |
-| `antd:spin` | Default Spin four-dot indicator. |
-| `antd:loading` | Spin with the rotating LoadingOutlined icon. |
+| `antd:spin` | Spin four-dot indicator. |
+| `antd:loading` | Default loader with a rotating 24px LoadingOutlined icon. |
 | `antd:progress` | Active Progress bar, 160px wide, with a fixed 70% animated track. This is a loading illustration, not measured startup progress. |
 | `antd:skeleton` | Active Skeleton with a title and two paragraph rows, 160px wide. |
 
@@ -254,8 +255,9 @@ explicitly to use the operating system's preference; unlike previous behavior,
 
 `background` / `dark_background` choose the overlay colors. `color` / `dark_color`
 choose the loader colors; text loaders support separate `text_color` /
-`dark_text_color` overrides. All loaders use `#1890ff` blue by default in both
-modes. Pre-rendered markup and styles are embedded in the initial response;
+`dark_text_color` overrides. All loaders share the default foreground color
+`#1677ff` in both themes. Each loader keeps its native size unless you set `size`.
+Pre-rendered markup and styles are embedded in the initial response;
 other libraries load their native components from cacheable modules without
 waiting for the host React.
 

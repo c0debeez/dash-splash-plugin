@@ -57,7 +57,7 @@ test('splash theme policies separate app theme from system preference', async ()
           const dark = mode === 'dark' || (mode === 'system' && scheme === 'dark') || (mode === 'auto' && appDark);
           assert.deepEqual(await inspect(), {
             background: dark ? 'rgb(0, 0, 0)' : 'rgb(245, 245, 245)',
-            color: dark ? 'rgb(255, 255, 255)' : 'rgb(24, 144, 255)',
+            color: dark ? 'rgb(255, 255, 255)' : 'rgb(22, 119, 255)',
             text: dark ? 'rgb(171, 205, 239)' : 'rgb(18, 52, 86)',
             rootClass, rootTheme,
           }, `${mode}/${scheme}/${rootClass}/${rootTheme}`);
@@ -445,7 +445,10 @@ test('usage gallery switches real callback previews across animation families', 
     await page.goto(`http://127.0.0.1:${port}`);
     const preview = page.frameLocator('#loader-preview');
     await preview.locator('[data-dash-splash-enhanced="true"]').waitFor();
-    let selectedLibrary = 'loading-ui';
+    const loading = preview.locator('[data-dash-splash-loader="antd:loading"] .viewport');
+    assert.equal(await loading.evaluate(node => node.getBoundingClientRect().width), 24);
+    assert.equal(await loading.locator('.anticon-loading').evaluate(icon => getComputedStyle(icon).color), 'rgb(22, 119, 255)');
+    let selectedLibrary = 'antd';
     for (const id of ['antd:spin', 'antd:loading', 'antd:progress', 'antd:skeleton', 'loading-ui:bobbing-dots', 'loading-ui:orbit-ring', 'loading-ui:concentric-ring',
       'loading-ui:pulse', 'loading-ui:quarter-ring', 'ldrs:ring', 'loadersz:heatmapping', 'flicker:mail']) {
       const [library, name] = id.split(':');

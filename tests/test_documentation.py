@@ -16,7 +16,7 @@ def test_pypi_metadata_references_the_project_readme():
     )
 
     assert pyproject["project"]["readme"] == "README.md"
-    assert pyproject["project"]["version"] == "0.1.0"
+    assert pyproject["project"]["version"] == "0.1.1"
     assert (PROJECT_ROOT / pyproject["project"]["readme"]).is_file()
     assert pyproject["project"]["dependencies"] == [
         "dash>=4.5.0",
@@ -33,7 +33,7 @@ def test_readmes_document_current_setup_and_installation():
     for readme in (english, chinese):
         assert "loader-preview.gif" not in readme
         assert "dash-mantine-components" not in readme
-        assert 'pip install "dash-splash-plugin==0.1.0"' in readme
+        assert 'pip install "dash-splash-plugin==0.1.1"' in readme
         assert "root_selector" not in readme
         assert "required_selectors" not in readme
         assert "pending_selector" not in readme
@@ -151,11 +151,11 @@ def test_usage_gallery_defaults_to_blue_without_duplicate_blue_option():
     preview_colors = gallery["PREVIEW_COLORS"]
     loader_preview = gallery["loader_preview"]
 
-    assert preview_colors["default"] == ("Default", "#1890ff")
+    assert preview_colors["default"] == ("Default", "#1677ff")
     assert "blue" not in preview_colors
-    assert "--dash-splash-color:#1890ff" in loader_preview("antd:spin")
-    assert "parent.React" not in loader_preview("antd:spin")
-    assert "--dash-splash-background:#fff" in loader_preview("antd:spin")
+    assert "--dash-splash-color:#1677ff" in loader_preview("antd:loading")
+    assert "parent.React" not in loader_preview("antd:loading")
+    assert "--dash-splash-background:#fff" in loader_preview("antd:loading")
     assert 'data-dash-splash-loader="loading-ui:fade-arc"' in loader_preview(
         "loading-ui:fade-arc"
     )

@@ -26,7 +26,7 @@ from ._catalog import LoaderId, LoaderLibrary
 try:
     __version__ = version("dash-splash-plugin")
 except PackageNotFoundError:  # pragma: no cover - source tree fallback
-    __version__ = "0.1.0"
+    __version__ = "0.1.1"
 
 _SPLASH_MARKER = "data-dash-splash"
 _BODY_PATTERN = re.compile(r"<body(?:\s[^>]*)?>", flags=re.IGNORECASE)
@@ -136,11 +136,11 @@ class SplashConfig:
     z_index: int = 9999
     background: str = "#f5f5f5"
     dark_background: str = "#000"
-    color: str | None = "#1890ff"
+    color: str | None = "#1677ff"
     dark_color: str | None = None
     text_color: str | None = None
     dark_text_color: str | None = None
-    loader: LoaderId = "loading-ui:fade-arc"
+    loader: LoaderId = "antd:loading"
     text: str = "Loading"
     size: int | float | None = None
     stroke: int | float | None = None

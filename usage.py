@@ -13,20 +13,24 @@ from dash_splash_plugin import (
     get_config,
     list_libraries,
     list_loaders,
-    setup,
+    SplashConfig,
 )
 from dash_splash_plugin.plugin import _overlay_html, _resource_text
 
-setup()
+DEFAULT_LOADER = SplashConfig().loader
 app = Dash(__name__)
 LOADER_NAMES = list_loaders()
 PREVIEW_COLORS = {
-    "default": ("Default", "#1890ff"),
+    "default": ("Default", "#1677ff"),
     "green": ("Green", "#52c41a"),
     "red": ("Red", "#f5222d"),
     "orange": ("Orange", "#fa8c16"),
     "purple": ("Purple", "#722ed1"),
 }
+
+
+def preview_size(name: str) -> int | None:
+    return None if name in ("antd:spin", DEFAULT_LOADER) else 64
 
 
 def loader_preview(name: str, color: str = "default") -> str:
@@ -38,7 +42,7 @@ def loader_preview(name: str, color: str = "default") -> str:
         get_config(),
         loader=name,
         color=preview_color,
-        size=64,
+        size=preview_size(name),
         background="#fff",
         dark_background="#fff",
     )
@@ -74,7 +78,7 @@ app.layout = html.Main(
         html.Label("Library", htmlFor="loader-library"),
         dcc.Dropdown(
             id="loader-library",
-            value="loading-ui",
+            value="antd",
             clearable=False,
             options=[{"value": name, "label": name} for name in list_libraries()],
         ),
@@ -82,10 +86,10 @@ app.layout = html.Main(
         dcc.Dropdown(
             id="loader-name",
             searchable=True,
-            value="loading-ui:fade-arc",
+            value=DEFAULT_LOADER,
             options=[
                 {"value": name, "label": name.split(":", 1)[1]}
-                for name in list_loaders("loading-ui")
+                for name in list_loaders("antd")
             ],
             clearable=False,
         ),
@@ -103,7 +107,7 @@ app.layout = html.Main(
             ],
             clearable=False,
         ),
-        html.Div(preview_frame("loading-ui:fade-arc"), id="preview-container"),
+        html.Div(preview_frame(DEFAULT_LOADER), id="preview-container"),
         dcc.Markdown(
             id="loader-code",
             highlight_config={"theme": "light"},
@@ -127,7 +131,7 @@ app.layout = html.Main(
 )
 def select_library(library: LoaderLibrary):
     names = list_loaders(library)
-    selected = "loading-ui:fade-arc" if library == "loading-ui" else names[0]
+    selected = {"antd": DEFAULT_LOADER, "loading-ui": "loading-ui:fade-arc"}.get(library, names[0])
     options = [{"value": name, "label": name.split(":", 1)[1]} for name in names]
     return options, selected
 
@@ -146,9 +150,11 @@ def update_preview(name: str, color: str, library: LoaderLibrary) -> tuple[html.
 
         raise PreventUpdate
     preview_color = PREVIEW_COLORS.get(color, PREVIEW_COLORS["default"])[1]
+    size = preview_size(name)
+    size_arg = "" if size is None else f", size={size}"
     code = (
         "from dash_splash_plugin import setup\n\n"
-        f"setup(loader={name!r}, color={preview_color!r}, size=64)"
+        f"setup(loader={name!r}, color={preview_color!r}{size_arg})"
     )
     return preview_frame(name, color), f"```python\n{code}\n```"
 

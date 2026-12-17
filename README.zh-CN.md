@@ -4,7 +4,7 @@
 [简体中文](https://github.com/C0deBeez/dash-splash-plugin/blob/master/README.zh-CN.md)
 
 一个基于 [Dash Hooks](https://dash.plotly.com/dash-plugins-using-hooks) 的首屏加载插件，为 Dash 应用提供可配置的全屏加载遮罩。
-安装后自动启用默认 `loading-ui:fade-arc` 动画，也可从自动生成的 530 个动画与预设标识中选择，并统一设置颜色、尺寸和动画播放行为。Dash 原生组件与 Dash Ant Design 使用相同的配置方式。
+安装后自动启用默认 `antd:loading` 动画，也可从自动生成的 530 个动画与预设标识中选择，并统一设置颜色、尺寸和动画播放行为。Dash 原生组件与 Dash Ant Design 使用相同的配置方式。
 
 ## 安装
 
@@ -22,7 +22,7 @@ REACT_VERSION=19.2.4 python app.py
 
 内置 `usage.py` 演示默认启用 React 19.2.4。已有 React 18 宿主仍与插件运行时隔离。
 
-首次发布 PyPI 前，请在本仓库的源码目录中安装：
+请在本仓库的源码目录中安装：
 
 ```bash
 pip install -e .
@@ -31,7 +31,7 @@ pip install -e .
 发布后可使用固定版本安装：
 
 ```bash
-pip install "dash-splash-plugin==0.1.0"
+pip install "dash-splash-plugin==0.1.1"
 ```
 
 Dash 通过 `dash_hooks` entry point 自动发现插件，无需显式注册、复制 assets 或替换 `index_string`。
@@ -69,7 +69,7 @@ if __name__ == "__main__":
     app.run(debug=True)
 ```
 
-默认 loader 为 `loading-ui:fade-arc`，也可通过 `setup(loader="loading-ui:fade-arc")` 显式选择；使用 `setup(loader="antd:spin")` 选择四圆点动画；
+默认 loader 为 `antd:loading`，显示 24px 的旋转 LoadingOutlined 图标。使用 `setup(loader="loading-ui:fade-arc")` 可选择 Fade Arc 动画；
 使用 `setup(loader="loading-ui:text-shimmer", text="正在准备仪表盘", font_size=20)` 显示文字动画；
 使用 `setup(enabled=False)` 关闭插件。
 
@@ -92,7 +92,8 @@ uv run python usage.py
 和 dash-loading-components 的公开组件及预设。通过 **Preview color** 比较五种前景颜色。
 下方的 Python 示例随选择更新，并提供语法高亮。
 
-预览使用与页面一致的白色背景和固定的 `size=64`，使用独立动画运行时，
+预览使用白色背景。`antd:loading` 和 `antd:spin` 分别按原生尺寸 24px 和 20px 显示，其他预览设置 `size=64`。
+预览使用独立动画运行时，
 并沿用配置中的 `rate` 和 `playing`。选择器只更新预览，不修改进程级配置。
 
 ## 配置项
@@ -103,7 +104,7 @@ uv run python usage.py
 通过一个完整的 `library:name` 标识选择动画：
 
 ```python
-setup()  # 首次使用时默认为 loading-ui:fade-arc。
+setup()  # 首次使用时默认为 antd:loading。
 setup(loader="loading-ui:fade-arc")
 setup(loader="flicker:mail")
 setup(loader="spinners:bar")  # 省略末尾的 -loader。
@@ -132,13 +133,13 @@ setup(loader=loader)
 | `z_index` | `9999` | 遮罩层级。 |
 | `background` | `#f5f5f5` | 亮色模式下的遮罩背景。 |
 | `dark_background` | `#000` | 遮罩解析为暗色模式时的背景。 |
-| `color` | `"#1890ff"` | 明暗主题下的默认 loader 前景色；可设置 CSS 颜色覆盖。 |
+| `color` | `"#1677ff"` | Dash Ant Design 的默认主题蓝色；可设置 CSS 颜色覆盖。 |
 | `dark_color` | `None` | 暗色覆盖，依次回退至 `color`、继承颜色。 |
 | `text_color` | `None` | 可选文字颜色，依次回退至 `color`、继承颜色。 |
 | `dark_text_color` | `None` | 依次回退至 `text_color`、`dark_color`、`color`、继承颜色。 |
-| `loader` | `"loading-ui:fade-arc"` | 完整的动画标识，例如 `"flicker:helix"`。 |
+| `loader` | `"antd:loading"` | 完整的动画标识，例如 `"flicker:helix"`。 |
 | `text` | `"Loading"` | `loading-ui:text*` loader 的文字。 |
-| `size` | `None` | loader 默认保留原始尺寸（`antd:spin` 为 20px，与 Ant Design Spin medium 一致）。可指定 CSS 像素尺寸覆盖，`0` 隐藏；文字 loader 使用 `font_size`。 |
+| `size` | `None` | loader 默认保留原始尺寸（`antd:loading` 为 24px，`antd:spin` 为 20px）。可指定 CSS 像素尺寸覆盖，`0` 隐藏；文字 loader 使用 `font_size`。 |
 | `stroke` | `None` | 保留原始边框和 SVG 描边。数字覆盖支持的描边宽度（CSS 像素）；圆点、文字和实心图形可能没有可调整描边。 |
 | `rate` | `1.0` | 正数，相对动画速度；`2.0` 为两倍速度，`0.5` 为半速。 |
 | `playing` | `True` | `False` 暂停 CSS 和 SVG 动画，仍显示 loader。 |
@@ -179,13 +180,13 @@ indicators、m3、epic、flicker、gridora、loadersz、thinking-orbs 和 lab。
 例如 `setup(loader="spinners:bar")` 或 `setup(loader="flicker:mail")`。
 通过 `list_libraries()` 获取命名空间，`list_loaders()` 获取完整标识。
 `list_loaders("flicker")` 按库筛选，但保留命名空间；每个返回值都能直接传给 `setup(loader=...)`。
-四圆点动画使用 `setup(loader="antd:spin")`。
+使用 `setup(loader="antd:spin")` 可切换为四圆点动画。
 `antd` 库提供以下原生 React 预设：
 
 | 动画 | 组件 |
 | --- | --- |
-| `antd:spin` | 默认 Spin 四圆点动画。 |
-| `antd:loading` | 使用旋转 LoadingOutlined 图标的 Spin。 |
+| `antd:spin` | Spin 四圆点动画。 |
+| `antd:loading` | 默认动画，显示 24px 的旋转 LoadingOutlined 图标。 |
 | `antd:progress` | 宽 160px 的 active Progress 进度条，固定 70% 的轨道循环播放动画，不代表实际启动进度。 |
 | `antd:skeleton` | 宽 160px 的 active Skeleton，包含标题和两行段落。 |
 
@@ -232,7 +233,7 @@ React 渲染前的遮罩无法推断 `ConfigProvider` 内的主题设置。
 
 `background` / `dark_background` 设置明暗背景，`color` / `dark_color` 设置动画颜色；
 文字 loader 可通过 `text_color` / `dark_text_color` 单独覆盖。
-所有 loader 在明暗模式下默认使用 `#1890ff` 蓝色。
+所有 loader 在明暗主题下的默认前景色均为 `#1677ff`。未指定 `size` 时，各动画保留原生尺寸。
 预渲染动画的 HTML 和样式直接嵌入首屏响应；其他库从可缓存分包加载原生组件，不等待宿主 React。
 
 ### 配置校验

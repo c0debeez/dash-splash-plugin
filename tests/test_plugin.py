@@ -107,16 +107,17 @@ def test_epic_names_omit_spinner_suffix_without_aliases(name):
         assert get_config().loader == f"epic:{name}"
 
 
-def test_index_has_immediate_fallback_and_defers_native_react():
+def test_index_has_immediate_prerender_and_defers_native_react():
     index = _inject_overlay(
         '<html><head></head><body class="app"><main></main></body></html>'
     )
     assert index.index('data-dash-splash-resource="runtime"') < index.index("</head>")
     assert '<body class="app"><div class="dash-splash"' in index
-    assert 'class="dash-splash__fallback"' in index
+    assert 'data-dash-splash-static="true"' in index
+    assert '<template shadowrootmode="open">' in index
     assert 'data-dash-splash-module="/_dash-splash-plugin/react/loader-' in index
     assert "<script src=" not in index
-    assert 'data-dash-splash-loader="loading-ui:fade-arc"' in index
+    assert 'data-dash-splash-loader="antd:loading"' in index
     assert payload(index)["text"] == "Loading"
     assert _inject_overlay(index) == index
     setup(enabled=False)
@@ -220,7 +221,7 @@ def test_configuration_api_has_only_current_fields():
 
 
 def test_qualified_loader_selection_uses_kebab_case():
-    assert get_config().loader == "loading-ui:fade-arc"
+    assert get_config().loader == "antd:loading"
     config = setup(loader="flicker:mail")
     assert not hasattr(config, "library")
     assert config.loader == "flicker:mail"
@@ -266,7 +267,7 @@ def test_partial_updates_preserve_loader_and_same_loader_native_options():
     assert setup() == config
     assert setup(background="#fff").loader == "flicker:helix"
     assert setup(loader="flicker:helix").loader_options == {"reverse": True}
-    assert reset_config().loader == "loading-ui:fade-arc"
+    assert reset_config().loader == "antd:loading"
 
 
 def test_antd_variants_and_default():
