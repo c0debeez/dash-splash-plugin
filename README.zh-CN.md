@@ -31,7 +31,7 @@ pip install -e .
 发布后可使用固定版本安装：
 
 ```bash
-pip install "dash-splash-plugin==0.1.1"
+pip install "dash-splash-plugin==0.2.0"
 ```
 
 Dash 通过 `dash_hooks` entry point 自动发现插件，无需显式注册、复制 assets 或替换 `index_string`。
@@ -145,6 +145,8 @@ setup(loader=loader)
 | `playing` | `True` | `False` 暂停 CSS 和 SVG 动画，仍显示 loader。 |
 | `font_size` | `None` | `loading-ui:text*` loader 字号（CSS 像素），独立于容器尺寸。 |
 | `custom_loader_html` | `None` | 替换当前 loader 的可信 HTML。 |
+| `ready_selector` | `None` | 首屏内容的 CSS 选择器，可用逗号列出多个候选元素。 |
+| `ready_timeout_ms` | `15000` | Dash 挂载后等待首屏的最长毫秒数，仅配置选择器时生效。 |
 | `loader_options` | `None` | JSON 安全的原生封装参数；显式参数优先于通用设置。 |
 
 `custom_loader_html` 会原样插入页面，只能传入可信 HTML。
@@ -248,12 +250,11 @@ setup(loader="loading-ui:text-shimmer", text="正在加载", font_size=20)
 
 ## 启动生命周期
 
-插件在 React 挂载前注入遮罩，并观察 Dash 的 `#react-entry-point ._dash-loading` 元素。
-该元素消失后遮罩即被移除。遮罩不会等待应用特定的后台任务，也不会在后续 callback 中重新出现。
-后续回调的加载状态可使用 `dcc.Loading`。
-
-遮罩严格跟随 Dash 初始布局的挂载状态，不因等待时间或脚本加载错误提前退出。
-遮罩移除时会释放监听器。
+默认情况下，Dash 挂载初始布局且 `._dash-loading` 消失后，插件会移除遮罩。
+若路由回调稍后才显示页面，可配置 `setup(ready_selector=".login-form, .page-content")`。
+插件等待 Dash 根节点内任一匹配元素具有可见的非零尺寸。建议选择由首屏回调显示的内容元素。
+等待超过 `ready_timeout_ms` 或选择器语法无效时，遮罩会退出。移除时会清理监听器和计时器。
+后续回调不会重新显示启动遮罩，可使用 `dcc.Loading`。
 
 ### 首屏渲染方式
 

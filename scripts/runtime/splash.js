@@ -4,6 +4,8 @@
   if (!overlay || overlay.__dashSplashStarted) return;
   overlay.__dashSplashStarted = true;
   var host = overlay.querySelector("[data-dash-splash-loader]");
+  var selector = overlay.dataset && overlay.dataset.readySelector;
+  var deadline = null;
   var observer = null;
   var checkFrame = 0;
   var finished = false;
@@ -70,6 +72,7 @@
     if (finished) return;
     finished = true;
     if (observer) observer.disconnect();
+    if (deadline !== null) window.clearTimeout(deadline);
     if (checkFrame) cancelAnimationFrame(checkFrame);
     window.removeEventListener("pagehide", remove);
     if (dispose) dispose();
@@ -88,12 +91,32 @@
     });
   }
 
+  function visibleContent(root) {
+    var matches;
+    try {
+      matches = root.querySelectorAll(selector);
+    } catch (error) {
+      console.warn("dash-splash-plugin: invalid ready_selector", error);
+      return true;
+    }
+    return Array.prototype.some.call(matches, function (element) {
+      var rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility === "visible";
+    });
+  }
+
   function check() {
     checkFrame = 0;
     if (finished) return;
     if (!overlay.isConnected) return remove();
     var root = document.querySelector("#react-entry-point");
-    if (root && root.firstElementChild && !root.querySelector("._dash-loading")) return remove();
+    if (root && root.firstElementChild && !root.querySelector("._dash-loading")) {
+      if (!selector || visibleContent(root)) return remove();
+      if (deadline === null) {
+        deadline = window.setTimeout(remove, Number(overlay.dataset.readyTimeoutMs));
+        observer.observe(root, { childList: true, subtree: true, attributes: true });
+      }
+    }
     enhance();
   }
 

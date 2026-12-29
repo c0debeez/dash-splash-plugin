@@ -16,7 +16,7 @@ def test_pypi_metadata_references_the_project_readme():
     )
 
     assert pyproject["project"]["readme"] == "README.md"
-    assert pyproject["project"]["version"] == "0.1.1"
+    assert pyproject["project"]["version"] == "0.2.0"
     assert (PROJECT_ROOT / pyproject["project"]["readme"]).is_file()
     assert pyproject["project"]["dependencies"] == [
         "dash>=4.5.0",
@@ -33,7 +33,7 @@ def test_readmes_document_current_setup_and_installation():
     for readme in (english, chinese):
         assert "loader-preview.gif" not in readme
         assert "dash-mantine-components" not in readme
-        assert 'pip install "dash-splash-plugin==0.1.1"' in readme
+        assert 'pip install "dash-splash-plugin==0.2.0"' in readme
         assert "root_selector" not in readme
         assert "required_selectors" not in readme
         assert "pending_selector" not in readme
@@ -49,7 +49,7 @@ def test_readmes_document_current_setup_and_installation():
         assert "theme_store" not in readme
         assert "sync_theme" not in readme
         assert "wait_for" not in readme
-        assert "timeout" not in readme
+        assert "ready_selector" in readme and "ready_timeout_ms" in readme
         assert "theme_storage_key" not in readme
         assert "wait_for_initial_callbacks" not in readme
         assert "stabilize_selectors" not in readme

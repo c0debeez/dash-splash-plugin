@@ -22,6 +22,8 @@ app.layout = html.Div("Ready")
 def preview():
     reset_config()
     setup(
+        ready_selector=request.args.get("ready_selector"),
+        ready_timeout_ms=int(request.args.get("ready_timeout_ms", 15000)),
         theme=request.args.get("splash_theme", "auto"),
         loader=request.args.get("loader", "loading-ui:fade-arc"),
         size=64,

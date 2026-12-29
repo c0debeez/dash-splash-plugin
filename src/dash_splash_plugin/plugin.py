@@ -26,7 +26,7 @@ from ._catalog import LoaderId, LoaderLibrary
 try:
     __version__ = version("dash-splash-plugin")
 except PackageNotFoundError:  # pragma: no cover - source tree fallback
-    __version__ = "0.1.1"
+    __version__ = "0.2.0"
 
 _SPLASH_MARKER = "data-dash-splash"
 _BODY_PATTERN = re.compile(r"<body(?:\s[^>]*)?>", flags=re.IGNORECASE)
@@ -102,6 +102,8 @@ def _requests_pathname_prefix() -> str:
 
 class SetupOptions(TypedDict, total=False):
     enabled: bool
+    ready_selector: str | None
+    ready_timeout_ms: int
     theme: Theme
     aria_label: str
     z_index: int
@@ -149,6 +151,8 @@ class SplashConfig:
     font_size: int | float | None = None
     custom_loader_html: str | None = None
     loader_options: dict[str, Any] | None = None
+    ready_selector: str | None = None
+    ready_timeout_ms: int = 15000
 
 
 _DEFAULT_CONFIG = SplashConfig()
@@ -182,6 +186,12 @@ def _validate(config: SplashConfig) -> SplashConfig:
         raise TypeError("custom_loader_html must be None or a string")
     if not isinstance(config.enabled, bool):
         raise TypeError("enabled must be a boolean")
+    if config.ready_selector is not None and (
+        not isinstance(config.ready_selector, str) or not config.ready_selector.strip()
+    ):
+        raise ValueError("ready_selector must be a non-empty CSS selector or None")
+    if type(config.ready_timeout_ms) is not int or not 1 <= config.ready_timeout_ms <= 2147483647:
+        raise ValueError("ready_timeout_ms must be a positive 32-bit integer")
     if not isinstance(config.playing, bool):
         raise TypeError("playing must be a boolean")
     _validate_length("rate", config.rate)
@@ -444,6 +454,8 @@ def _overlay_html(config: SplashConfig, loader: str) -> str:
     return (
         f'<div class="dash-splash" {_SPLASH_MARKER} '
         f'data-dash-splash-theme="{config.theme}" '
+        f'data-ready-selector="{escape(config.ready_selector or "", quote=True)}" '
+        f'data-ready-timeout-ms="{config.ready_timeout_ms}" '
         'role="status" aria-live="polite" '
         f'aria-label="{escape(config.aria_label, quote=True)}" aria-busy="true" style="{style}">'
         f'<div class="dash-splash__content">{loader_html}</div>'

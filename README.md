@@ -36,7 +36,7 @@ pip install -e .
 Once published, install the pinned release with:
 
 ```bash
-pip install "dash-splash-plugin==0.1.1"
+pip install "dash-splash-plugin==0.2.0"
 ```
 
 Dash discovers the plugin through its `dash_hooks` entry point. No explicit
@@ -156,6 +156,8 @@ the complete identifier; there is no separate `library` configuration field.
 | `playing` | `True` | `False` pauses CSS and SVG animations without hiding the loader. |
 | `font_size` | `None` | Font size in CSS pixels for `loading-ui:text*` loaders; independent of container sizing. |
 | `custom_loader_html` | `None` | Trusted HTML replacing the selected loader. |
+| `ready_selector` | `None` | CSS selector for visible initial content, including comma-separated alternatives. |
+| `ready_timeout_ms` | `15000` | Maximum wait in milliseconds after Dash mounts, only with a selector. |
 | `loader_options` | `None` | JSON-safe native wrapper options; explicit options override common settings. |
 
 `custom_loader_html` is inserted verbatim and must only contain trusted HTML.
@@ -274,14 +276,12 @@ setup(loader="loading-ui:text-shimmer", text="Loading", font_size=20)
 
 ## Startup lifecycle
 
-The overlay is injected before React mounts and observes Dash's
-`#react-entry-point ._dash-loading` element. When that element disappears, the
-overlay is removed. It does not wait for application-specific background work
-or reappear during later callbacks. Use `dcc.Loading` for callback loading states.
-
-The overlay strictly follows Dash's initial layout mounting. Elapsed time and
-script loading errors do not dismiss it. Its observer is released when the
-overlay is removed.
+By default, the overlay closes when Dash mounts and `._dash-loading` disappears.
+If a routing callback reveals the first page later, use `setup(ready_selector=".login-form, .page-content")`.
+The plugin waits for any matching descendant of the Dash root to have a visible, nonzero box.
+Choose content revealed by the initial callback. An invalid selector or expiry of
+`ready_timeout_ms` releases the overlay. Removal clears observers and timers.
+Later callbacks do not reopen the overlay. Use `dcc.Loading` for those.
 
 ### First-paint rendering
 

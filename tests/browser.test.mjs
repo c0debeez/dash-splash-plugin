@@ -479,3 +479,31 @@ test('usage gallery switches real callback previews across animation families', 
     gallery.kill('SIGTERM');
   }
 });
+
+test('first route stays covered until a matching element becomes visible', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${base}/preview?ready_selector=.login,.admin`);
+    const splash = page.locator('[data-dash-splash]');
+    await page.locator('#react-entry-point').evaluate(root => {
+      root.innerHTML = '<div class="login" hidden>Login</div><div style="display:none"><main class="admin">Admin</main></div>';
+    });
+    await page.waitForTimeout(150);
+    assert.equal(await splash.count(), 1);
+    await page.locator('.admin').evaluate(el => {el.parentElement.style.display = 'block';});
+    await splash.waitFor({state: 'detached', timeout: 2000});
+    assert.equal(await page.locator('.admin').isVisible(), true);
+  } finally { await page.close(); }
+});
+
+test('selector timeout begins only after the initial Dash mount', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${base}/preview?ready_selector=.missing&ready_timeout_ms=100`);
+    const splash = page.locator('[data-dash-splash]');
+    await page.waitForTimeout(200);
+    assert.equal(await splash.count(), 1);
+    await page.locator('#react-entry-point').evaluate(root => {root.innerHTML = '<div>Mounted</div>';});
+    await splash.waitFor({state: 'detached', timeout: 2000});
+  } finally { await page.close(); }
+});

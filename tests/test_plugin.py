@@ -375,3 +375,21 @@ def test_assets_are_allowlisted_hashed_and_share_one_private_react():
     assert sum("react/cjs/react.production.js:" in source for source in sources) == 1
     assert resources.joinpath("licenses/dash-loading-components-NOTICE.txt").is_file()
     assert resources.joinpath("licenses/loading-ui-LICENSE.txt").is_file()
+
+
+def test_ready_selector_is_escaped_and_works_with_custom_html():
+    selector = '[data-page="a&b"]'
+    setup(ready_selector=selector, ready_timeout_ms=2500, custom_loader_html="Loading")
+    index = _inject_overlay("<body></body>")
+    assert 'data-ready-selector="[data-page=&quot;a&amp;b&quot;]"' in index
+    assert 'data-ready-timeout-ms="2500"' in index
+
+
+@pytest.mark.parametrize("options", [
+    {"ready_selector": " "}, {"ready_selector": 1},
+    {"ready_timeout_ms": True}, {"ready_timeout_ms": 0},
+    {"ready_timeout_ms": 2147483648},
+])
+def test_invalid_ready_options(options):
+    with pytest.raises(ValueError):
+        setup(**options)
